@@ -213,6 +213,8 @@ void M_DrawLoad(void);
 void M_DrawSave(void);
 
 void M_DrawSaveLoadBorder(int x,int y);
+static void M_WriteText2x(int x, int y, int maxx, char *string);
+static void M_DrawSaveSlots(void);
 void M_SetupNextMenu(menu_t *menudef);
 void M_DrawThermo(int x,int y,int thermWidth,int thermDot);
 void M_DrawEmptyCell(menu_t *menu,int item);
@@ -522,16 +524,10 @@ void M_ReadSaveStrings(void)
 //
 void M_DrawLoad(void)
 {
-    int             i;
-	
     V_DrawPatchDirect(72, 28, 
                       W_CacheLumpName(DEH_String("M_LOADG"), PU_CACHE));
 
-    for (i = 0;i < load_end; i++)
-    {
-	M_DrawSaveLoadBorder(LoadDef.x,LoadDef.y+LINEHEIGHT*i);
-	M_WriteText(LoadDef.x,LoadDef.y+LINEHEIGHT*i,savegamestrings[i]);
-    }
+    M_DrawSaveSlots();
 }
 
 
@@ -555,6 +551,28 @@ void M_DrawSaveLoadBorder(int x,int y)
 
     V_DrawPatchDirect(x, y + 7, 
                       W_CacheLumpName(DEH_String("M_LSRGHT"), PU_CACHE));
+}
+
+
+
+//
+// Savegame slots with double size text. The text is shifted up by half
+// a (normal) font height so that it stays centred on where the normal
+// size text was, and cut off at the right end of the border.
+//
+#define SAVESLOT_MAXX		(LoadDef.x + 24*8)
+#define SAVESLOT_TEXTY(i)	(LoadDef.y + LINEHEIGHT*(i) - SHORT(hu_font[0]->height) / 2)
+
+static void M_DrawSaveSlots(void)
+{
+    int i;
+
+    for (i = 0;i < load_end; i++)
+    {
+	M_DrawSaveLoadBorder(LoadDef.x,LoadDef.y+LINEHEIGHT*i);
+	M_WriteText2x(LoadDef.x, SAVESLOT_TEXTY(i), SAVESLOT_MAXX,
+	              savegamestrings[i]);
+    }
 }
 
 
@@ -596,16 +614,12 @@ void M_DrawSave(void)
     int             i;
 	
     V_DrawPatchDirect(72, 28, W_CacheLumpName(DEH_String("M_SAVEG"), PU_CACHE));
-    for (i = 0;i < load_end; i++)
-    {
-	M_DrawSaveLoadBorder(LoadDef.x,LoadDef.y+LINEHEIGHT*i);
-	M_WriteText(LoadDef.x,LoadDef.y+LINEHEIGHT*i,savegamestrings[i]);
-    }
-	
+    M_DrawSaveSlots();
+
     if (saveStringEnter)
     {
-	i = M_StringWidth(savegamestrings[saveSlot]);
-	M_WriteText(LoadDef.x + i,LoadDef.y+LINEHEIGHT*saveSlot,"_");
+	i = M_StringWidth(savegamestrings[saveSlot]) * 2;
+	M_WriteText2x(LoadDef.x + i, SAVESLOT_TEXTY(saveSlot), SAVESLOT_MAXX, "_");
     }
 }
 
@@ -1449,7 +1463,7 @@ M_WriteText
 //
 // Write a single line of text using the hu_font at double size
 //
-static void M_WriteText2x(int x, int y, char *string)
+static void M_WriteText2x(int x, int y, int maxx, char *string)
 {
     char*	ch;
     int		c;
@@ -1467,6 +1481,9 @@ static void M_WriteText2x(int x, int y, char *string)
 	    continue;
 	}
 
+	if (cx + SHORT(hu_font[c]->width) * 2 > maxx)
+	    break;
+    
 	V_DrawPatch2x(cx, y, hu_font[c]);
 	cx += SHORT(hu_font[c]->width) * 2;
     }
@@ -1689,7 +1706,7 @@ boolean M_Responder (event_t* ev)
 	    if (ch >= 32 && ch <= 127 &&
 		saveCharIndex < SAVESTRINGSIZE-1 &&
 		M_StringWidth(savegamestrings[saveSlot]) <
-		(SAVESTRINGSIZE-2)*8)
+		(SAVESTRINGSIZE-2)*8 / 2)
 	    {
 		savegamestrings[saveSlot][saveCharIndex++] = ch;
 		savegamestrings[saveSlot][saveCharIndex] = 0;
@@ -2088,7 +2105,7 @@ void M_Drawer (void)
             }
 
 	    x = SCREENWIDTH/2 - M_StringWidth(string);
-	    M_WriteText2x(x, y, string);
+	    M_WriteText2x(x, y, SCREENWIDTH, string);
 	    y += SHORT(hu_font[0]->height) * 2;
 	}
 
