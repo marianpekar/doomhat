@@ -19,12 +19,13 @@ It runs nice and smoothly on that tiny chip, but you might need to use zoom* whe
 3. Gently insert the microSD card, then pull it back out because you tried to insert it the wrong way, flip it and insert it the correct way.
 4. You might want to plug in a USB cable to give some juice to the battery on the UPS HAT and prevent a shutdown during the installation process.
 5. Connect to your Raspberry Pi via SSH.
-6. Enable the SPI interface (for the LCD) and the I2C interface (for the battery indicator, read from the UPS HAT):
+6. Enable the SPI interface (for the LCD) and the I2C interface (for reading the battery indicator from the UPS HAT). Also, configure the system to boot into the command line instead of the desktop. This is optional, but booting into the command line significantly speeds up both booting and shutting down, so it's highly recommended:
 
 ```shell
 sudo raspi-config
 # Choose Interface Options -> SPI -> Yes to enable the SPI interface
 # Choose Interface Options -> I2C -> Yes to enable the I2C interface
+# Choose System Options -> Boot -> Console Text Console
 ```
 
 7. Enable pull-up resistors on the GPIO pins used by the joystick and buttons:
@@ -83,7 +84,7 @@ scp DOOM.WAD <user>@<pi-ip>:~/doomhat/DOOM.WAD
 sudo reboot
 ```
 
-On a Raspberry Pi Zero 2 W with Raspberry Pi OS (64-bit) 2026-10-06 release, the system and game should boot up in ~60 seconds.
+On a Raspberry Pi Zero 2 W with Raspberry Pi OS (64-bit) 2026-10-06 release, the system and game should boot up in ~30 seconds.
 
 ## Sound
 
@@ -123,7 +124,7 @@ To run DOOM without music, use `./run.sh -- -nomusic`. Similarly, `-nosfx` disab
 
 ### Shutdown
 
-The *Quit Game* option in the main menu saves settings and shutsdowns the system. Wait until the LCD turns white, then you can safely switch off the battery. `install.sh` adds a sudoers rule (`/etc/sudoers.d/doomhat`) that allows the game to run `systemctl poweroff` without a password.
+The *Quit Game* option in the main menu saves settings and powers off the Raspberry Pi. When the green ACT LED stops blinking, you can safely switch off the battery. `install.sh` adds a sudoers rule (`/etc/sudoers.d/doomhat`) that allows the game to run `systemctl poweroff` without a password.
 
 ## Project Structure
 
