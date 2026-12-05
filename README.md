@@ -142,3 +142,9 @@ The *Quit Game* option in the main menu saves settings and powers off the Raspbe
 ├── README.md           you are here
 └── run.sh              builds and runs DOOM
 ```
+
+## 3D-Printed Case
+
+Because it's a bit embarrassing to walk around with a naked tool, I made a 3D-printable case:
+
+- [Raspberry Pi Zero + Waveshare LCD & UPS HAT Case @ MakerWorld](https://makerworld.com/en/models/3750291-raspberry-pi-zero-waveshare-lcd-ups-hat-case#profileId-4315103)
